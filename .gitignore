@@ -1,0 +1,16 @@
+# the built binary
+/drawing-revision-control-controlled-copy
+/drawing-revision-control-controlled-copy.exe
+
+# the register and the uploaded drawings — customer documents, never commit them
+*-data.json
+*-data.json.tmp-*
+*-data-files/
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

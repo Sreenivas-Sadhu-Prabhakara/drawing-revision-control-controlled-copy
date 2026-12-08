@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Drawing Revision Control &amp; Controlled-Copy Register · Open MSME</title>
+<meta name="description" content="A free, single-binary register for job shops that make parts to customer drawings: one released revision per drawing, old revisions made obsolete in the same step, every controlled copy issued to the floor numbered and logged, and every job bound to the revision it is made to.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Drawing Revision Control <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · job shops · India and the Philippines</p>
+    <h1>Drawing revision control and controlled-copy register</h1>
+    <p class="lede">If you machine a batch to a drawing revision the customer has already replaced, you get scrap and a penalty. This tool keeps one released revision per drawing and makes the old revisions obsolete in the same step. It numbers and logs every copy that goes to the floor, and binds every job to the revision it is being made to. When a drawing changes, it tells you which copies to recall and which jobs to stop.</p>
+    <div class="who">
+      <span class="pill">Job shops making parts to customer drawings</span>
+      <span class="pill reg">ISO 9001:2015 clause 7.5.3</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>The problem</h2>
+    <p>In a job shop, customer drawings arrive as email attachments and end up in shared folders, on the supervisor's phone and as prints taped to machines. When the customer sends rev C, rev B does not go away. It stays in the email thread, in the folder and on the VMC. Nothing stops the next shift from loading the program for B. Most shops only find out at the customer's incoming inspection.</p>
+
+    <h2>What it does</h2>
+    <ul class="steps">
+      <li><strong>Register customer drawings and their revisions.</strong> You upload each drawing file. The tool stores it beside your data file under its SHA-256 hash, so anyone can check that a print matches the released file.</li>
+      <li><strong>Hold new revisions as pending.</strong> A revision received from the customer is not yet approved. Nobody can issue it to the floor or bind a job to it until someone reviews and releases it, and the tool records that person's name as the approver.</li>
+      <li><strong>Release one revision at a time.</strong> Releasing rev C makes rev B obsolete in the same step, along with any earlier revision that was never released. A drawing never has two current revisions. Once a revision is released, its file cannot be changed. A changed drawing must come in as a new revision.</li>
+      <li><strong>Number and log every controlled copy.</strong> You issue copy CC-0007 of the current revision to Lathe 3, and the tool prints a stamp for it. Only the current revision can be issued. When that revision goes obsolete, the copy appears on the recall list until someone marks it returned or destroyed.</li>
+      <li><strong>Bind every job to a revision.</strong> A job is bound to the revision that was current when it was opened. A later release does not move it automatically, because the order may really be for the old revision. Instead the job shows up as <em>a job on an obsolete revision</em> until someone rebinds it or closes it.</li>
+      <li><strong>Check before you cut.</strong> At the machine, type the drawing number and the revision on the paper, or the copy number from its stamp. The answer is <em>current</em>, <em>obsolete</em>, <em>not released</em> or <em>not on the register</em>, and only the first one says go ahead.</li>
+    </ul>
+
+    <h2>Worked example</h2>
+    <p>On 3 March Acme Pumps' drawing AP-2201 rev B is released. Copy CC-0001 goes to VMC-2, and job J-501 (200 pieces) is opened on rev B. On 10 April Acme emails rev C, which changes the bore from 42 to 42.5. It goes on the register as pending. On 11 April QA reviews it and releases it. The release returns:</p>
+<pre>Released rev C.  Obsolete now: B.  Do this now:
+  - Recall CC-0001 (rev B) from VMC-2
+  - Job J-501 is still bound to rev B: rebind it or confirm with the customer
+
+Floor exposure, 15 April
+  stop   Job on an obsolete revision      AP-2201 rev B   J-501       4 days
+  stop   Obsolete copy still on the floor AP-2201 rev B   CC-0001     4 days
+  watch  Released with no drawing file    AP-2201 rev C               4 days</pre>
+    <p>An operator who picks up CC-0001 and checks it gets <em>Obsolete — stop. Revision B is OBSOLETE since 2026-04-11 (superseded by C). The current revision is C.</em> After the copy is marked destroyed and the job is rebound, both stop lines disappear. Every one of these steps is signed, dated and kept in the history.</p>
+
+    <h2>The rule it implements</h2>
+    <p><strong>ISO 9001:2015, clause 7.5, Documented information.</strong> Clause 7.5.2 asks that documented information is reviewed and approved for suitability and adequacy. Clause 7.5.3 asks that it is available and suitable where and when it is needed, and that the organisation controls its distribution, access, retrieval and use, its storage and preservation, changes to it (version control), and its retention and disposition. It also asks that documented information of external origin, which includes a customer's drawing, is identified and controlled.</p>
+    <table class="breakdown">
+      <thead><tr><th>Requirement</th><th>How the tool does it</th></tr></thead>
+      <tbody>
+        <tr><td>Review and approval (7.5.2)</td><td>New revisions start as pending. Releasing one requires a named approver and a date.</td></tr>
+        <tr><td>Available at the point of use (7.5.3.1)</td><td>Only the active revision can be issued as a controlled copy. "Check a drawing" answers at the machine.</td></tr>
+        <tr><td>Distribution (7.5.3.2)</td><td>A numbered log of controlled copies: what was issued, to where, by whom and when, and how each copy was closed.</td></tr>
+        <tr><td>Control of changes (7.5.3.2)</td><td>One active revision per drawing. A release makes earlier revisions obsolete in the same step, and a released file is frozen.</td></tr>
+        <tr><td>Protection from improper use (7.5.3.1 b). ISO 9001:2008 4.2.3 g said it outright: prevent the unintended use of obsolete documents</td><td>A recall list of obsolete copies still on the floor and a list of open jobs bound to obsolete revisions. Obsolete revisions are kept, marked and dated.</td></tr>
+        <tr><td>Documents of external origin</td><td>Every drawing is recorded against its customer, the customer's own number and revision label, and how it arrived.</td></tr>
+        <tr><td>Retention</td><td>An append-only history and CSV exports: the master list, the copy log, the job bindings and the history.</td></tr>
+      </tbody>
+    </table>
+    <p>ISO 9001 certification is voluntary, and this tool does not make a shop compliant. It is a register that supports the controls listed above. Your auditor and your customer's supplier quality requirements decide what is enough. Customers in automotive and aerospace often add their own drawing-control and change-notification requirements on top of ISO 9001. Check your purchase order and the customer's supplier manual.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>The tool is one binary and uses nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/drawing-revision-control-controlled-copy
+cd drawing-revision-control-controlled-copy
+go build -o drawing-revision-control-controlled-copy .
+./drawing-revision-control-controlled-copy            # then open http://127.0.0.1:8080/
+
+# another port, or the data kept on a backed-up drive
+./drawing-revision-control-controlled-copy -addr 127.0.0.1:8137 -data /path/to/drawings.json
+
+go test ./...                                          # run the tests</pre>
+    <p>It listens on the loopback address, so other machines cannot reach it unless you change <code>-addr</code>. If the floor needs to check from a shop-floor PC, bind it to the LAN address on purpose. Anyone on that network can then use it, because the tool has no login.</p>
+
+    <h2>What it stores</h2>
+    <p>The tool keeps one JSON file at the path you give with <code>-data</code>, and a folder beside it (<code>…-files</code>) with the uploaded drawings named by their SHA-256. Both are written with owner-only permissions. The JSON file is written atomically: a temporary file first, then renamed into place. To back up, copy both.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, and there are no accounts, no telemetry, no update check and no third-party scripts or fonts. Writes from any page other than the tool's own are refused. Uploaded files are always sent back as downloads and never shown inside the page.</p>
+
+    <div class="note">
+      <p><strong>What it does not do.</strong> It does not read or compare drawings. The hash shows that a file has not changed, not that the change between revisions is the one the customer described. It does not stop someone from photocopying a controlled copy or printing a drawing straight from an email. It has no user accounts: the name on a change is whatever was typed in. It does not take part in your customer's own change-notification or deviation process. A revision exists here only once someone enters it.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/drawing-revision-control-controlled-copy">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

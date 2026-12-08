@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Drawing Revision Control &amp; Controlled-Copy Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Drawing Revision Control <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · job shops · India and the Philippines</p>
+    <h1>Which revision is the floor working to?</h1>
+    <p class="lede">Every customer drawing, every revision of it, one released revision at a time. Every controlled copy on the floor is numbered and logged, and every job is bound to the revision it is being made to. When the customer revises a drawing, this shows you which copies to recall and which jobs to stop.</p>
+    <div class="who">
+      <span class="pill">Job shops machining to customer drawings</span>
+      <span class="pill reg">ISO 9001:2015 clause 7.5.3</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="actor">Your name <span class="hint">signs every change you make; the person releasing a revision is recorded as its approver</span></label>
+      <input type="text" id="actor" autocomplete="name" maxlength="200">
+    </div>
+    <div class="field">
+      <label for="on">Date <span class="hint">today, or the day it happened</span></label>
+      <input type="date" id="on">
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="exposure" aria-pressed="true">Floor exposure</button>
+    <button type="button" data-tab="check" aria-pressed="false">Check a drawing</button>
+    <button type="button" data-tab="drawings" aria-pressed="false">Drawings &amp; revisions</button>
+    <button type="button" data-tab="copies" aria-pressed="false">Controlled copies</button>
+    <button type="button" data-tab="jobs" aria-pressed="false">Jobs</button>
+    <button type="button" data-tab="history" aria-pressed="false">History &amp; export</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── exposure ───────── -->
+  <section class="card panel" id="panel-exposure">
+    <h2>Could anyone be working to the wrong revision?</h2>
+    <div class="counts" id="counts"></div>
+    <div id="findings"></div>
+    <p class="note">This answers from the register and from nothing else. A copy someone photocopied, or a drawing that came in by email and was never entered here, cannot appear. That is why every copy carries a number: a print with no copy number on it is not a controlled copy.</p>
+  </section>
+
+  <!-- ───────── check ───────── -->
+  <section class="card panel" id="panel-check" hidden>
+    <h2>Check before you cut</h2>
+    <p class="hint">Type the drawing number and the revision printed on the paper in your hand, or the controlled-copy number on its stamp.</p>
+    <form id="check-form" class="row3">
+      <div class="field">
+        <label for="check-customer">Customer <span class="hint">only if the number is shared</span></label>
+        <select id="check-customer"></select>
+      </div>
+      <div class="field">
+        <label for="check-number">Drawing number</label>
+        <input type="text" id="check-number" maxlength="200">
+      </div>
+      <div class="field">
+        <label for="check-rev">Revision on the paper</label>
+        <input type="text" id="check-rev" maxlength="20">
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Check revision</button></div>
+    </form>
+    <form id="check-copy-form" class="row3">
+      <div class="field">
+        <label for="check-copy">Controlled-copy number</label>
+        <input type="text" id="check-copy" placeholder="CC-0007" maxlength="20">
+      </div>
+      <div class="btnrow"><button class="btn ghost" type="submit">Check copy</button></div>
+    </form>
+    <div id="check-answer"></div>
+  </section>
+
+  <!-- ───────── drawings ───────── -->
+  <section class="card panel" id="panel-drawings" hidden>
+    <h2>Drawings</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="drawings-table">
+        <thead><tr><th>Customer</th><th>Drawing</th><th>Title / part</th><th>Current</th><th>Awaiting review</th><th class="num">Copies out</th><th class="num">Open jobs</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Add a customer drawing</h3>
+    <form id="drawing-form">
+      <div class="row2">
+        <div class="field"><label for="d-customer">Customer</label><input type="text" id="d-customer" list="customers" maxlength="200" required></div>
+        <div class="field"><label for="d-number">Customer's drawing number</label><input type="text" id="d-number" maxlength="200" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="d-title">Title <span class="hint">optional</span></label><input type="text" id="d-title" maxlength="200"></div>
+        <div class="field"><label for="d-part">Part number <span class="hint">optional</span></label><input type="text" id="d-part" maxlength="200"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add drawing</button></div>
+    </form>
+    <datalist id="customers"></datalist>
+
+    <div id="detail" hidden>
+      <h3 class="sub" id="detail-head"></h3>
+      <p class="hint" id="detail-meta"></p>
+      <div class="tablewrap">
+        <table class="breakdown board" id="revisions-table">
+          <thead><tr><th>Rev</th><th>Status</th><th>Received</th><th>What changed</th><th>Drawing file</th><th>Released / obsolete</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Record a revision received from the customer</h3>
+      <p class="hint">It goes on as <em>pending</em>. Nobody can issue it or bind a job to it until someone reviews it and releases it — and releasing it makes every earlier revision obsolete in the same step.</p>
+      <form id="revision-form">
+        <div class="row3">
+          <div class="field"><label for="r-rev">Revision</label><input type="text" id="r-rev" maxlength="20" required></div>
+          <div class="field"><label for="r-received">Received on</label><input type="date" id="r-received"></div>
+          <div class="field"><label for="r-via">Came by <span class="hint">email subject, transmittal no.</span></label><input type="text" id="r-via" maxlength="200"></div>
+        </div>
+        <div class="field"><label for="r-change">What changed <span class="hint">the customer's change note or ECN</span></label><input type="text" id="r-change" maxlength="200"></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Add pending revision</button></div>
+      </form>
+
+      <h3 class="sub">Correct the title or part number</h3>
+      <form id="edit-form" class="row3">
+        <div class="field"><label for="e-title">Title</label><input type="text" id="e-title" maxlength="200"></div>
+        <div class="field"><label for="e-part">Part number</label><input type="text" id="e-part" maxlength="200"></div>
+        <div class="btnrow"><button class="btn ghost" type="submit">Save</button></div>
+      </form>
+
+      <h3 class="sub">Withdraw this drawing</h3>
+      <p class="hint">The customer cancelled the part or put it on hold. Every revision becomes obsolete with nothing to replace it.</p>
+      <form id="withdraw-form" class="row3">
+        <div class="field"><label for="w-reason">Reason</label><input type="text" id="w-reason" maxlength="200" required></div>
+        <div class="btnrow"><button class="btn ghost danger" type="submit">Withdraw drawing</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ───────── copies ───────── -->
+  <section class="card panel" id="panel-copies" hidden>
+    <h2>Controlled copies on the floor</h2>
+    <form id="copy-form" class="row3">
+      <div class="field"><label for="c-drawing">Drawing <span class="hint">only released drawings can be issued</span></label><select id="c-drawing" required></select></div>
+      <div class="field"><label for="c-to">Issued to <span class="hint">machine, cell, operator, inspection</span></label><input type="text" id="c-to" maxlength="200" required></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Issue a copy of the current revision</button></div>
+    </form>
+
+    <div id="stamp-wrap" hidden>
+      <div class="stamp" id="stamp"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="stamp-print">Print stamp</button></div>
+    </div>
+
+    <label class="onlyout"><input type="checkbox" id="only-out" checked> Only copies still out</label>
+    <div class="tablewrap">
+      <table class="breakdown board" id="copies-table">
+        <thead><tr><th>Copy</th><th>Drawing</th><th>Rev</th><th>Rev now</th><th>Issued to</th><th>Issued</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── jobs ───────── -->
+  <section class="card panel" id="panel-jobs" hidden>
+    <h2>Jobs and the revision each is bound to</h2>
+    <form id="job-form" class="row3">
+      <div class="field"><label for="j-number">Job number</label><input type="text" id="j-number" maxlength="200" required></div>
+      <div class="field"><label for="j-drawing">Drawing</label><select id="j-drawing" required></select></div>
+      <div class="field"><label for="j-qty">Quantity</label><input type="number" id="j-qty" min="1" step="1" required></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Open job on the current revision</button></div>
+    </form>
+    <label class="onlyout"><input type="checkbox" id="only-open" checked> Only open jobs</label>
+    <div class="tablewrap">
+      <table class="breakdown board" id="jobs-table">
+        <thead><tr><th>Job</th><th>Drawing</th><th>Bound to</th><th>Rev now</th><th class="num">Qty</th><th>Opened</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── history ───────── -->
+  <section class="card panel" id="panel-history" hidden>
+    <h2>History and exports</h2>
+    <p class="hint">Every change is signed and dated and the history is only ever added to. These are the records an auditor asks for under clause 7.5.3: the master list of drawings and revisions, the distribution log of controlled copies, and the record of changes.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="/api/revisions.csv">Master list (CSV)</a>
+      <a class="btn ghost" href="/api/copies.csv">Copy distribution log (CSV)</a>
+      <a class="btn ghost" href="/api/jobs.csv">Job bindings (CSV)</a>
+      <a class="btn ghost" href="/api/history.csv">History (CSV)</a>
+    </div>
+    <form id="settings-form" class="row3">
+      <div class="field"><label for="s-shop">Shop name <span class="hint">printed on each copy stamp</span></label><input type="text" id="s-shop" maxlength="200"></div>
+      <div class="btnrow"><button class="btn ghost" type="submit">Save</button></div>
+    </form>
+    <p class="hint" id="data-file-full"></p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="history-table">
+        <thead><tr><th>Date</th><th>Event</th><th>By</th><th>Drawing</th><th>Rev</th><th>Copy / job</th><th>Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
